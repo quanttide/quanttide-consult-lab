@@ -1,0 +1,21 @@
+# CHANGELOG
+
+所有显著变更都将记录在此文件中。
+
+格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
+
+---
+
+## [Unreleased]
+
+## [0.1.0-beta.2] - 2026-12-10
+
+### Added
+
+- 上架 DevOps 工程方案（GitHub 仓库 → Git tag → GitHub Actions → 官网等上线位置）
+
+## [0.1.0-beta.1] - 2026-11-27
+
+### Added
+
+- 初始化：quanttide-consult-lab-lite 解决方案清单（五个方向、五个在研方案，步骤与事实源入口）

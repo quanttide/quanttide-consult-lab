@@ -1,0 +1,5 @@
+# lite
+src/lite/node_modules/
+src/lite/dist/
+# provider 构建产物
+src/provider/quanttide-consult-lab-provider
