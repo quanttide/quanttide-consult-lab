@@ -1,0 +1,1811 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="量潮咨询 Engagement 工作台：按阶段分组的实施项目视图，含阶段推进、步骤清单、交付物与验收"
+    />
+    <title>量潮咨询 · Engagement 工作台</title>
+    <style>
+      :root {
+        color: #1f2430;
+        background: #f6f7fb;
+        font-family:
+          'PingFang SC',
+          'Microsoft YaHei',
+          system-ui,
+          -apple-system,
+          sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        --ink: #10356b;
+        --ink-hover: #1a4a92;
+        --muted: #5b6472;
+        --line: #e4e7ee;
+        --red: #b42318;
+        --red-bg: #fee4e2;
+        --amber: #8a5a12;
+        --amber-bg: #fbf0dc;
+        --green: #1c6b3f;
+        --green-bg: #e3f5ea;
+        --chip: #eef2f9;
+        --chip-ink: #2c3a52;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      .page {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 32px 20px 72px;
+      }
+
+      .hero {
+        margin-bottom: 24px;
+      }
+
+      .hero h1 {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+      }
+
+      .hero p {
+        margin-top: 8px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .identity {
+        display: inline-block;
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--chip-ink);
+        background: var(--chip);
+        border-radius: 999px;
+        padding: 4px 12px;
+      }
+
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .filters label {
+        font-size: 13px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      select,
+      input[type='text'],
+      textarea {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        padding: 7px 10px;
+        color: var(--ink);
+      }
+
+      select:focus,
+      input:focus,
+      textarea:focus {
+        outline: 2px solid #c9d8f0;
+        outline-offset: 1px;
+      }
+
+      .group {
+        margin-top: 24px;
+      }
+
+      .groupHead {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .groupHead h2 {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .groupHead .count {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .groupHead .late {
+        font-size: 13px;
+        color: var(--red);
+      }
+
+      .tableWrap {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow-x: auto;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: minmax(240px, 1.4fr) minmax(150px, 0.8fr) 110px 110px minmax(150px, auto);
+        gap: 12px;
+        align-items: center;
+        width: 100%;
+        padding: 13px 16px;
+        border: 0;
+        border-top: 1px solid var(--line);
+        background: #fff;
+        text-align: left;
+        cursor: pointer;
+        color: inherit;
+      }
+
+      .row:first-child {
+        border-top: 0;
+      }
+
+      .row.head {
+        cursor: default;
+        background: #fafbfe;
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .row:not(.head):hover {
+        background: #f4f7fd;
+      }
+
+      .c-main strong {
+        display: block;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .c-main small,
+      .c-owner small {
+        display: block;
+        margin-top: 3px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .c-main small {
+        color: var(--muted);
+      }
+
+      .due {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--chip-ink);
+      }
+
+      .due.late,
+      .late {
+        color: var(--red);
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .badge {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+        display: inline-block;
+      }
+
+      .b-red {
+        color: var(--red);
+        background: var(--red-bg);
+      }
+
+      .b-amber {
+        color: var(--amber);
+        background: var(--amber-bg);
+      }
+
+      .b-green {
+        color: var(--green);
+        background: var(--green-bg);
+      }
+
+      .b-blue {
+        color: var(--ink);
+        background: var(--chip);
+      }
+
+      .b-grey {
+        color: var(--muted);
+        background: #f1f3f8;
+      }
+
+      .empty {
+        padding: 28px 16px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .back {
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--ink);
+        border-radius: 8px;
+        padding: 7px 14px;
+        font-size: 14px;
+        cursor: pointer;
+        margin-bottom: 16px;
+      }
+
+      .back:hover {
+        background: var(--chip);
+      }
+
+      .dhead h1 {
+        font-size: 24px;
+        font-weight: 800;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .chip {
+        font-size: 13px;
+        color: var(--chip-ink);
+        background: var(--chip);
+        border-radius: 6px;
+        padding: 3px 9px;
+      }
+
+      .chip.late {
+        color: var(--red);
+        background: var(--red-bg);
+        font-weight: 700;
+      }
+
+      .sect {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+        margin-top: 20px;
+      }
+
+      .sect h2 {
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .sect .hint {
+        margin-top: 6px;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .stagebar {
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 0;
+        margin: 14px 0 0;
+      }
+
+      .stagebar li {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #f1f3f8;
+        color: var(--muted);
+      }
+
+      .stagebar li.done {
+        background: var(--green-bg);
+        color: var(--green);
+      }
+
+      .stagebar li.current {
+        background: var(--ink);
+        color: #fff;
+      }
+
+      .stagebar li.skipped {
+        background: var(--amber-bg);
+        color: var(--amber);
+      }
+
+      .stageCaption {
+        margin-top: 10px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .btn {
+        border: 0;
+        background: var(--ink);
+        color: #fff;
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn:hover {
+        background: var(--ink-hover);
+      }
+
+      .btn:disabled {
+        background: #c4cbd8;
+        cursor: not-allowed;
+      }
+
+      .btn.ghost {
+        background: #fff;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        font-weight: 600;
+      }
+
+      .btn.ghost:hover {
+        background: var(--chip);
+      }
+
+      .btn.sm {
+        padding: 5px 12px;
+        font-size: 13px;
+      }
+
+      .guard {
+        margin-top: 10px;
+        font-size: 13px;
+        color: var(--amber);
+      }
+
+      .hist {
+        list-style: none;
+        padding: 0;
+        margin: 16px 0 0;
+        border-top: 1px dashed var(--line);
+      }
+
+      .hist li {
+        display: flex;
+        gap: 10px;
+        padding: 9px 0;
+        border-bottom: 1px dashed var(--line);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .hist time {
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .stepList {
+        list-style: none;
+        padding: 0;
+        margin: 14px 0 0;
+      }
+
+      .stepList li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .stepList li:first-child {
+        border-top: 0;
+      }
+
+      .stepList input[type='checkbox'] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--ink);
+      }
+
+      .stepList .sText {
+        flex: 1 1 240px;
+        min-width: 200px;
+      }
+
+      .stepList .sRec {
+        flex: 1 1 200px;
+        min-width: 170px;
+        font-size: 13px;
+      }
+
+      .stepList .sLink {
+        flex: 1 1 180px;
+        min-width: 150px;
+        font-size: 13px;
+      }
+
+      .stepList li.done .sText {
+        color: var(--muted);
+        text-decoration: line-through;
+      }
+
+      .del {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 13px;
+        padding: 4px 6px;
+        border-radius: 6px;
+      }
+
+      .del:hover {
+        color: var(--red);
+        background: var(--red-bg);
+      }
+
+      .inlineForm {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .inlineForm input[type='text'] {
+        flex: 1 1 260px;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .delivList {
+        list-style: none;
+        padding: 0;
+        margin: 14px 0 0;
+      }
+
+      .delivList li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+      }
+
+      .delivList li:first-child {
+        border-top: 0;
+      }
+
+      .delivList .name {
+        flex: 1 1 200px;
+        font-weight: 600;
+      }
+
+      .delivList a {
+        color: var(--ink);
+        font-size: 13px;
+      }
+
+      .notice {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: var(--amber-bg);
+        color: var(--amber);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .accItem {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 0;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+      }
+
+      .accItem:first-of-type {
+        border-top: 0;
+      }
+
+      .accItem .name {
+        flex: 1 1 220px;
+        font-weight: 600;
+      }
+
+      .accItem label {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 13px;
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      .accItem input {
+        accent-color: var(--ink);
+      }
+
+      .fld {
+        display: block;
+        margin-top: 12px;
+      }
+
+      .fld span {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--chip-ink);
+        margin-bottom: 5px;
+      }
+
+      .fld textarea,
+      .fld input,
+      .fld select {
+        width: 100%;
+      }
+
+      .fld textarea {
+        resize: vertical;
+        line-height: 1.6;
+      }
+
+      .readonly {
+        font-size: 14px;
+        color: var(--chip-ink);
+        background: #f7f9fc;
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+      }
+
+      .rec {
+        border-top: 1px solid var(--line);
+        padding: 12px 0 4px;
+        margin-top: 12px;
+      }
+
+      .rec:first-child {
+        border-top: 0;
+        margin-top: 0;
+        padding-top: 0;
+      }
+
+      .recHead {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .rec dl {
+        margin: 8px 0 0;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .rec dt {
+        font-weight: 700;
+        color: var(--chip-ink);
+        margin-top: 6px;
+      }
+
+      .rec dd {
+        margin: 0;
+        color: #3d4452;
+      }
+
+      .rec .conclusion {
+        margin-top: 8px;
+        font-size: 14px;
+        line-height: 1.7;
+        color: #3d4452;
+      }
+
+      .boundary {
+        margin-top: 24px;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      #modal[hidden] {
+        display: none;
+      }
+
+      #modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(16, 24, 40, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 10;
+      }
+
+      .modalCard {
+        background: #fff;
+        border-radius: 14px;
+        padding: 20px;
+        width: 460px;
+        max-width: 100%;
+        max-height: 85vh;
+        overflow-y: auto;
+      }
+
+      .modalCard h3 {
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .mBtns {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .diffPre {
+        background: #f7f9fc;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 13px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        word-break: break-all;
+        max-height: 50vh;
+        overflow-y: auto;
+      }
+
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 32px;
+        transform: translateX(-50%) translateY(20px);
+        background: #1f2430;
+        color: #fff;
+        font-size: 14px;
+        padding: 10px 18px;
+        border-radius: 999px;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.25s,
+          transform 0.25s;
+        z-index: 20;
+      }
+
+      #toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      @media (max-width: 860px) {
+        .row {
+          grid-template-columns: 1fr;
+          gap: 6px;
+        }
+
+        .row.head {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page" id="app"></main>
+
+    <div id="modal" hidden>
+      <div class="modalCard" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+        <h3 id="mTitle"></h3>
+        <form id="mForm"></form>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      'use strict';
+      /*
+       * Engagement 工作台原型（设计依据：docs/intro/index.md，对应需求 Q-19~Q-26）。
+       * 数据在内存，刷新即重置；方案步骤的默认清单与 src/lite 清单同口径。
+       * provider 加 engagement 资源后，把 seed换成接口读取即可。
+       */
+      const DAY = 86400000;
+      const HOUR = 3600000;
+      const NOW = Date.now();
+      const CURRENT_USER = '林实施';
+      const FDES = ['林实施', '周顾问'];
+
+      const STAGES = [
+        { name: '接洽', actor: '客户', action: '从站了解能力，表达意向', enter: '客户主动接触', exit: '表达意向，进入方案指定' },
+        { name: '方案指定', actor: '客户 + 内部', action: '填写现状、痛点、范围、约束', enter: '客户表达意向', exit: '表单提交，生成立项' },
+        { name: '方案匹配', actor: 'FDE', action: '从方案库选方案，或标记需定制', enter: '需求单已建立', exit: '选定方案，或标记需定制' },
+        { name: '报价签约', actor: '内部', action: '人工报价，线下签约，报价记录挂附件', enter: '方案已确定', exit: '报价确认、签约完成' },
+        { name: '实施', actor: 'FDE', action: '按方案步骤干活，记录过程', enter: '报价确认落地', exit: '交付物已提交' },
+        { name: '验收', actor: '客户 + FDE', action: '对照交付物逐项确认', enter: '交付物已提交', exit: '验收结论通过' },
+        { name: '反馈', actor: 'FDE', action: '填实施反馈，关联方案', enter: '验收通过', exit: '实施反馈已提交' },
+        { name: '沉淀', actor: '方案作者', action: '依据反馈迭代方案，上架新版本', enter: '实施反馈完成', exit: '方案新版本上架' },
+      ];
+
+      // 首个可回退阶段：需求变更回退到方案指定重填（需求文档 7.5）
+      const MIN_STAGE = 1;
+      // 立项即落在方案匹配，状态“待匹配”（Q-16）
+      const BORN_STAGE = 2;
+
+      const SOLUTIONS = {
+        'AI 办公平台选择': { version: 'v0.1', defaultSteps: [] },
+        '工程生命周期交付': {
+          version: 'v1.0',
+          defaultSteps: [
+            '规划：需求与任务管理',
+            '开发：子模块化开发管理',
+            'Git 规范：提交类型、分支命名与子模块维护',
+            '构建：构建状态管理',
+            '测试：测试状态与覆盖率',
+            '发布：版本发布与审计',
+            '部署：持续部署',
+            '运维：日常运维',
+            '监控：运行监控',
+          ],
+        },
+        '商务调研：从识别客户到项目启动': {
+          version: 'v1.0',
+          defaultSteps: [
+            '识别客户与定义服务：先判类型与痛点，再匹配交付风格',
+            '获取销售线索：鉴别真伪后引私信入私域',
+            '评估项目需求：数据源、交付成果、字段、量级、合规与反爬',
+            '组建团队与协作：销售到实施的分工与移交',
+            '售前清单验收：逐项核对后进入报价',
+          ],
+        },
+        '人才培养体系': {
+          version: 'v1.0',
+          defaultSteps: [
+            '以真实业务为教材：工作即课堂',
+            '授之以渔：先给框架，用提问代替给答案',
+            '渐进式授权：示范到逐步接手，管理者兜底',
+            'AI 是思考的脚手架：结论必须自己复述消化',
+            '终点是教别人干：沉淀为手册才属于组织',
+            '按阶段一人一策：新人、骨干、高管节奏不同',
+          ],
+        },
+      };
+
+      const DELIV_TYPES = ['文档', '仓库', '配置', '录屏', '报价单'];
+      const DELIV_STATUS = ['已交付', '进行中', '待补'];
+
+      let seq = 0;
+      const uid = (p) => p + ++seq;
+
+      function mkSteps(texts) {
+        return texts.map((t) => ({ id: uid('s'), text: t, done: false, record: '', link: '' }));
+      }
+
+      const engagements = [
+        {
+          id: 'EG-01',
+          solution: 'AI 办公平台选择',
+          client: 'CEO 办公室',
+          owner: '林实施',
+          createdAt: NOW - 6 * DAY,
+          dueAt: NOW + 8 * DAY,
+          stageIndex: 4,
+          steps: [
+            { id: 's1', text: '盘点现有文档与工具存量', done: true, record: '两处存量：腾讯文档、内部 wiki', link: '' },
+            {
+              id: 's2',
+              text: '确定存储单元与计算单元分工',
+              done: true,
+              record: '腾讯文档 = 存储单元，WorkBuddy = 计算单元',
+              link: 'https://github.com/quanttide/quanttide-profile-of-consulting-management/blob/main/vibe-working/platform-decision/index.md',
+            },
+            { id: 's3', text: '试点团队迁移存量文档', done: false, record: '', link: '' },
+            { id: 's4', text: '制定使用规范与培训安排', done: false, record: '', link: '' },
+          ],
+          deliverables: [
+            {
+              id: 'd1',
+              name: '报价单',
+              type: '报价单',
+              status: '已交付',
+              url: 'https://github.com/quanttide/quanttide-business/blob/main/docs/handbook/intro/clarify.md',
+            },
+            {
+              id: 'd2',
+              name: '现状盘点文档',
+              type: '文档',
+              status: '已交付',
+              url: 'https://github.com/quanttide/quanttide-product/blob/main/docs/handbook/stage/clarify.md',
+            },
+            {
+              id: 'd3',
+              name: '平台分工决策记录',
+              type: '文档',
+              status: '已交付',
+              url: 'https://github.com/quanttide/quanttide-profile-of-consulting-management/blob/main/vibe-working/platform-decision/index.md',
+            },
+          ],
+          acceptance: [],
+          feedback: [],
+          demands: [
+            {
+              v: 1,
+              at: NOW - 6 * DAY,
+              by: '林实施',
+              summary: '现状：文档散在两处，AI 读不到有权限的正文。范围：平台选型与试点迁移；不做什么：不换邮箱与 IM。',
+            },
+          ],
+          history: [
+            {
+              action: 'advance',
+              from: 2,
+              to: 3,
+              note: '选定「AI 办公平台选择」，方案待分解、步骤随实施补充',
+              at: NOW - 6 * DAY + 2 * HOUR,
+              by: '林实施',
+            },
+            { action: 'advance', from: 3, to: 4, note: '线下报价确认，报价单已挂交付物', at: NOW - 5 * DAY, by: '林实施' },
+          ],
+        },
+        {
+          id: 'EG-02',
+          solution: '工程生命周期交付',
+          client: '实训基地',
+          owner: null,
+          createdAt: NOW - 25 * HOUR,
+          dueAt: NOW + 21 * DAY,
+          stageIndex: BORN_STAGE,
+          steps: mkSteps(SOLUTIONS['工程生命周期交付'].defaultSteps),
+          deliverables: [],
+          acceptance: [],
+          feedback: [],
+          demands: [
+            {
+              v: 1,
+              at: NOW - 25 * HOUR,
+              by: '周顾问',
+              summary: '现状：发布靠手工，发布总出事、职责说不清。范围：九步先跑通发布与监控两段；不做什么：不改组织结构。',
+            },
+          ],
+          history: [],
+        },
+        {
+          id: 'EG-03',
+          solution: '商务调研：从识别客户到项目启动',
+          client: '示例销售企业',
+          owner: '周顾问',
+          createdAt: NOW - 12 * DAY,
+          dueAt: NOW - 2 * DAY,
+          stageIndex: 5,
+          steps: [
+            { id: 's11', text: '识别客户与定义服务：先判类型与痛点，再匹配交付风格', done: true, record: '判定为流程培训型客户', link: '' },
+            { id: 's12', text: '获取销售线索：鉴别真伪后引私信入私域', done: true, record: '线索 42 条，去重后 27 条', link: '' },
+            { id: 's13', text: '评估项目需求：数据源、交付成果、字段、量级、合规与反爬', done: true, record: '销售台账为唯一数据源', link: '' },
+            { id: 's14', text: '组建团队与协作：销售到实施的分工与移交', done: true, record: '移交清单已双方签字', link: '' },
+            { id: 's15', text: '售前清单验收：逐项核对后进入报价', done: false, record: '', link: '' },
+          ],
+          deliverables: [
+            { id: 'd31', name: '售前清单', type: '文档', status: '已交付', url: 'https://github.com/quanttide/quanttide-business/blob/main/docs/handbook/intro/clarify.md' },
+            { id: 'd32', name: '项目需求评估表', type: '文档', status: '已交付', url: 'https://github.com/quanttide/quanttide-product/blob/main/docs/handbook/stage/clarify.md' },
+            { id: 'd33', name: '分工移交记录', type: '文档', status: '已交付', url: 'https://github.com/quanttide/quanttide-human/blob/main/docs/handbook/training/index.md' },
+          ],
+          acceptance: [],
+          feedback: [],
+          demands: [
+            { v: 1, at: NOW - 12 * DAY, by: '周顾问', summary: '300 人销售团队，固定流程多、人走人来成本高。范围：售前调研全流程；不做什么：不碰提成制度。' },
+            { v: 2, at: NOW - 7 * DAY, by: '周顾问', summary: '新增范围：售前清单要覆盖反爬与合规条款；其余不变。' },
+          ],
+          history: [
+            { action: 'advance', from: 2, to: 3, note: '选定「商务调研」方案，五步清单带入实施', at: NOW - 12 * DAY + 3 * HOUR, by: '周顾问' },
+            { action: 'advance', from: 3, to: 4, note: '报价线下确认', at: NOW - 10 * DAY, by: '周顾问' },
+            { action: 'demand', v: 2, note: '售前清单补反爬与合规条款', at: NOW - 7 * DAY, by: '周顾问' },
+            { action: 'advance', from: 4, to: 5, note: '五步执行完毕，三份交付物已挂载，进入验收', at: NOW - 3 * DAY, by: '周顾问' },
+          ],
+        },
+        {
+          id: 'EG-04',
+          solution: '人才培养体系',
+          client: '实训基地',
+          owner: '林实施',
+          createdAt: NOW - 18 * DAY,
+          dueAt: NOW + 3 * DAY,
+          stageIndex: 6,
+          steps: [
+            { id: 's41', text: '以真实业务为教材：工作即课堂', done: true, record: '首期用基地真实交付单做教材', link: '' },
+            { id: 's42', text: '授之以渔：先给框架，用提问代替给答案', done: true, record: '带教手册第一章', link: '' },
+            { id: 's43', text: '渐进式授权：示范到逐步接手，管理者兜底', done: true, record: '三段授权表已试行两周', link: '' },
+            { id: 's44', text: 'AI 是思考的脚手架：结论必须自己复述消化', done: true, record: '复述检查进周会', link: '' },
+            { id: 's45', text: '终点是教别人干：沉淀为手册才属于组织', done: true, record: '手册 42 页已入库', link: 'https://github.com/quanttide/quanttide-human/blob/main/docs/handbook/training/index.md' },
+            { id: 's46', text: '按阶段一人一策：新人、骨干、高管节奏不同', done: false, record: '高管档节奏表待基地确认', link: '' },
+          ],
+          deliverables: [
+            { id: 'd41', name: '带教手册', type: '文档', status: '已交付', url: 'https://github.com/quanttide/quanttide-human/blob/main/docs/handbook/training/index.md' },
+            { id: 'd42', name: '一人一策节奏表', type: '文档', status: '已交付', url: 'https://github.com/quanttide/quanttide-product/blob/main/docs/handbook/stage/clarify.md' },
+            { id: 'd43', name: '带教培训录屏', type: '录屏', status: '已交付', url: 'https://github.com/quanttide/quanttide-consult-lab' },
+            { id: 'd44', name: '手册仓库', type: '仓库', status: '已交付', url: 'https://github.com/quanttide/quanttide-human' },
+          ],
+          acceptance: [
+            {
+              at: NOW - 20 * HOUR,
+              by: '林实施',
+              items: { d41: '通过', d42: '通过', d43: '通过', d44: '通过' },
+              conclusion: '四项交付物逐项通过，基地对接人已签字确认。',
+              result: '通过',
+            },
+          ],
+          feedback: [
+            {
+              at: NOW - 5 * HOUR,
+              by: '林实施',
+              before: '新人上手靠老人口口相传，人走了方法也走了。',
+              now: '新人按手册自跑三周独立交付，带教只在卡点介入。',
+              measure: '独立交付周期从 6 周降到 3 周（基地培训记录）。',
+              doc: 'https://github.com/quanttide/quanttide-human/blob/main/docs/handbook/training/index.md',
+              issues: '手册里晋升通道一章还没写，基地在等这一章。',
+              complete: true,
+            },
+          ],
+          demands: [
+            { v: 1, at: NOW - 18 * DAY, by: '周顾问', summary: '基地带人靠口口相传，人走了方法也走了。范围：人才培养体系试点；不做什么：不碰绩效考核。' },
+          ],
+          history: [
+            { action: 'advance', from: 2, to: 3, note: '选定「人才培养体系」，六步清单带入实施', at: NOW - 18 * DAY + 2 * HOUR, by: '林实施' },
+            { action: 'advance', from: 3, to: 4, note: '报价线下确认', at: NOW - 16 * DAY, by: '林实施' },
+            { action: 'advance', from: 4, to: 5, note: '六步执行完毕，四项交付物已挂载', at: NOW - 4 * DAY, by: '林实施' },
+            { action: 'advance', from: 5, to: 6, note: '验收通过：四项交付物逐项通过', at: NOW - 20 * HOUR, by: '林实施' },
+          ],
+        },
+      ];
+
+      const state = { view: 'list', currentId: null, filters: { client: '', owner: '', stage: '' } };
+
+      // ---------- 工具 ----------
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+      }
+
+      function fmtDue(ts) {
+        const days = Math.ceil((ts - Date.now()) / DAY);
+        if (days > 0) return { text: '还剩 ' + days + ' 天', late: false };
+        if (days === 0) return { text: '今天到期', late: false };
+        return { text: '已逾期 ' + -days + ' 天', late: true };
+      }
+
+      function fmtTs(ts) {
+        const d = new Date(ts);
+        const p = (n) => String(n).padStart(2, '0');
+        return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+      }
+
+      function unassignedNote(e) {
+        const hours = Math.floor((Date.now() - e.createdAt) / HOUR);
+        return hours >= 24 ? '已超 24 小时未指派' : '已立项 ' + hours + ' 小时';
+      }
+
+      function cur() {
+        return engagements.find((e) => e.id === state.currentId);
+      }
+
+      function latestAccept(e) {
+        return e.acceptance.length ? e.acceptance[e.acceptance.length - 1] : null;
+      }
+
+      function isPassed(e) {
+        const a = latestAccept(e);
+        return !!a && a.result === '通过';
+      }
+
+      function pendingMatch(e) {
+        return e.stageIndex === BORN_STAGE && !e.history.some((h) => h.action === 'advance');
+      }
+
+      // 硬门槛：不满足就既不能推进也不能跳过
+      function advanceGuard(e) {
+        if (e.stageIndex === 3 && !e.deliverables.some((d) => d.type === '报价单')) return '报价记录未挂载：挂一份报价单交付物后再进入实施';
+        if (e.stageIndex === 4 && !e.deliverables.length) return '交付物未提交：先挂载交付物，再进入验收阶段';
+        if (e.stageIndex === 5 && !isPassed(e)) return '验收通过后才能推进到反馈阶段';
+        if (e.stageIndex === 6 && !e.feedback.length) return '先提交实施反馈，再推进到沉淀阶段';
+        return null;
+      }
+
+      function ensureAccDraft(e) {
+        if (!e.accDraft) e.accDraft = { items: {}, conclusion: '' };
+        return e.accDraft;
+      }
+
+      function ensureFbDraft(e) {
+        if (!e.fbDraft) e.fbDraft = { before: '', now: '', measure: '', doc: '', issues: '', by: CURRENT_USER };
+        return e.fbDraft;
+      }
+
+      function toast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => t.classList.remove('show'), 2600);
+      }
+
+      // ---------- 列表态 ----------
+
+      function rowHtml(e) {
+        const due = fmtDue(e.dueAt);
+        const stageName = pendingMatch(e) ? '待匹配' : STAGES[e.stageIndex].name;
+        const chips = [];
+        if (e.stageIndex === 5 && !e.acceptance.length) chips.push('<span class="badge b-amber">待验收</span>');
+        if (isPassed(e) && !e.feedback.length) chips.push('<span class="badge b-amber">待反馈</span>');
+        if (e.feedback.length) chips.push('<span class="badge b-green">反馈已提交</span>');
+        const owner = e.owner
+          ? esc(e.owner)
+          : '<span class="badge b-red">未指派</span><small>' + esc(unassignedNote(e)) + '</small>';
+        return (
+          '<button type="button" class="row" data-act="open" data-id="' + e.id + '">' +
+          '<span class="c-main"><strong>' + esc(e.solution) + '</strong><small>' + esc(e.client) + ' · ' + e.id + '</small></span>' +
+          '<span class="c-owner">' + owner + '</span>' +
+          '<span><span class="badge ' + (pendingMatch(e) ? 'b-amber' : 'b-blue') + '">' + esc(stageName) + '</span></span>' +
+          '<span class="due' + (due.late ? ' late' : '') + '">' + due.text + '</span>' +
+          '<span class="chips">' + chips.join('') + '</span>' +
+          '</button>'
+        );
+      }
+
+      function listView() {
+        const f = state.filters;
+        const clients = [...new Set(engagements.map((e) => e.client))];
+        const owners = [...new Set(engagements.map((e) => e.owner || '未指派'))];
+        const filtered = engagements.filter(
+          (e) =>
+            (!f.client || e.client === f.client) &&
+            (!f.owner || (f.owner === '未指派' ? !e.owner : e.owner === f.owner)) &&
+            (!f.stage || String(e.stageIndex) === f.stage)
+        );
+
+        const opt = (v, label, sel) => '<option value="' + esc(v) + '"' + (sel === v ? ' selected' : '') + '>' + esc(label) + '</option>';
+        const filters =
+          '<div class="filters">' +
+          '<label>客户 <select data-filter="client">' + opt('', '全部', f.client) + clients.map((c) => opt(c, c, f.client)).join('') + '</select></label>' +
+          '<label>负责人 <select data-filter="owner">' + opt('', '全部', f.owner) + owners.map((o) => opt(o, o, f.owner)).join('') + '</select></label>' +
+          '<label>阶段 <select data-filter="stage">' + opt('', '全部', f.stage) +
+          STAGES.map((s, i) => (i >= MIN_STAGE ? opt(String(i), s.name, f.stage) : '')).join('') +
+          '</select></label>' +
+          '<button type="button" class="btn ghost sm" data-act="resetFilters">重置</button>' +
+          '</div>';
+
+        const head =
+          '<div class="tableWrap"><div class="row head">' +
+          '<span>实施（方案 · 客户）</span><span>负责人</span><span>当前阶段</span><span>时间</span><span>状态</span>' +
+          '</div>';
+
+        let body = '';
+        let any = false;
+        for (let i = MIN_STAGE; i < STAGES.length; i++) {
+          const items = filtered.filter((e) => e.stageIndex === i);
+          if (!items.length) continue;
+          any = true;
+          const lateCount = items.filter((e) => fmtDue(e.dueAt).late).length;
+          body +=
+            '<section class="group" aria-label="' + esc(STAGES[i].name) + '">' +
+            '<div class="groupHead"><h2>' + esc(STAGES[i].name) + '</h2>' +
+            '<span class="count">' + items.length + ' 个</span>' +
+            (lateCount ? '<span class="late">逾期 ' + lateCount + ' 个</span>' : '') +
+            '</div>' + head + items.map(rowHtml).join('') + '</div></section>';
+        }
+        if (!any) body = '<div class="tableWrap"><div class="empty">没有符合条件的实施项目</div></div>';
+
+        return (
+          '<header class="hero">' +
+          '<h1>量潮咨询 · Engagement 工作台</h1>' +
+          '<p>按阶段分组，回答三个问题：手上有哪几个项目、每个到哪一步、下一步等谁。</p>' +
+          '<span class="identity">当前身份：' + CURRENT_USER + '（FDE）· 原型数据在内存，刷新即重置</span>' +
+          '</header>' + filters + body
+        );
+      }
+
+      // ---------- 详情态 ----------
+
+      function stageSection(e) {
+        const skipped = new Set(e.history.filter((h) => h.action === 'skip').map((h) => h.from));
+        const items = STAGES.map((s, i) => {
+          let cls = i < e.stageIndex ? 'done' : i === e.stageIndex ? 'current' : 'future';
+          if (skipped.has(i)) cls = 'skipped';
+          const mark = cls === 'done' ? '✓' : cls === 'skipped' ? '跳' : cls === 'current' ? '●' : String(i + 1);
+          return '<li class="' + cls + '"><span>' + mark + '</span>' + esc(s.name) + '</li>';
+        }).join('');
+
+        const curStage = STAGES[e.stageIndex];
+        const guard = advanceGuard(e);
+        const atLast = e.stageIndex >= STAGES.length - 1;
+        const canRoll = e.stageIndex > MIN_STAGE;
+
+        const hist = e.history.length
+          ? '<ul class="hist">' +
+            e.history
+              .slice()
+              .reverse()
+              .map((h) => '<li><time>' + fmtTs(h.at) + '</time><span>' + esc(histLabel(h)) + '</span></li>')
+              .join('') +
+            '</ul>'
+          : '<p class="hint">还没有推进记录。</p>';
+
+        return (
+          '<section class="sect"><h2>阶段推进</h2>' +
+          '<ol class="stagebar">' + items + '</ol>' +
+          '<p class="stageCaption">当前：' + esc(curStage.name) + ' · 负责：' + esc(curStage.actor) + ' · ' + esc(curStage.action) + '</p>' +
+          '<p class="stageCaption">进入条件：' + esc(curStage.enter) + ' · 退出条件：' + esc(curStage.exit) + '</p>' +
+          '<div class="actions">' +
+          '<button type="button" class="btn" data-act="advance"' + (atLast || guard ? ' disabled' : '') + '>推进到下一阶段</button>' +
+          '<button type="button" class="btn ghost" data-act="skip"' + (atLast || guard ? ' disabled' : '') + '>跳过本阶段</button>' +
+          '<button type="button" class="btn ghost" data-act="rollback"' + (canRoll ? '' : ' disabled') + '>回退</button>' +
+          '</div>' +
+          (guard ? '<p class="guard">' + esc(guard) + '</p>' : '') +
+          '<p class="hint">推进必填本阶段产出物或推进说明；跳过必填原因，但不能绕过退出条件；回退保留记录。</p>' +
+          hist +
+          '</section>'
+        );
+      }
+
+      function histLabel(h) {
+        if (h.action === 'advance') return '推进「' + STAGES[h.from].name + ' → ' + STAGES[h.to].name + '」：' + h.note;
+        if (h.action === 'skip') return '跳过「' + STAGES[h.from].name + '」：' + h.note;
+        if (h.action === 'rollback') return '回退「' + STAGES[h.from].name + ' → ' + STAGES[h.to].name + '」：' + h.note;
+        if (h.action === 'demand') return '需求单存为 v' + h.v + '：' + h.note;
+        return h.note || '';
+      }
+
+      function stepsSection(e, sol) {
+        const done = e.steps.filter((s) => s.done).length;
+        const progress = done + '/' + e.steps.length + ' 已完成';
+        const base = sol.defaultSteps.length
+          ? '默认清单来自方案 ' + sol.version + '（' + sol.defaultSteps.length + ' 步），现场改动记在这里'
+          : '方案待分解，步骤随实施补充';
+
+        const list = e.steps.length
+          ? '<ul class="stepList">' +
+            e.steps
+              .map(
+                (s) =>
+                  '<li class="' + (s.done ? 'done' : '') + '">' +
+                  '<input type="checkbox" data-step-done="' + s.id + '"' + (s.done ? ' checked' : '') + ' aria-label="完成">' +
+                  '<input type="text" class="sText" data-step-field="text" data-id="' + s.id + '" value="' + esc(s.text) + '" aria-label="步骤">' +
+                  '<input type="text" class="sRec" data-step-field="record" data-id="' + s.id + '" value="' + esc(s.record) + '" placeholder="执行记录" aria-label="执行记录">' +
+                  '<input type="text" class="sLink" data-step-field="link" data-id="' + s.id + '" value="' + esc(s.link) + '" placeholder="产出链接 https://…" aria-label="产出链接">' +
+                  '<button type="button" class="del" data-act="delStep" data-id="' + s.id + '">删除</button>' +
+                  '</li>'
+              )
+              .join('') +
+            '</ul>'
+          : '<p class="hint">还没有步骤，先从方案清单带入或手动添加。</p>';
+
+        return (
+          '<section class="sect"><h2>方案步骤</h2>' +
+          '<p class="hint">' + esc(base) + ' · <span id="stepProgress">' + progress + '</span></p>' +
+          list +
+          '<form class="inlineForm" data-form="addStep">' +
+          '<input type="text" name="text" placeholder="新增步骤（记录方案与现场的差异）" required>' +
+          '<button type="submit" class="btn sm">添加步骤</button>' +
+          '</form>' +
+          '<div class="toolbar"><button type="button" class="btn ghost sm" data-act="exportDiff">导出步骤差异</button></div>' +
+          '</section>'
+        );
+      }
+
+      function deliverablesSection(e) {
+        const list = e.deliverables.length
+          ? '<ul class="delivList">' +
+            e.deliverables
+              .map(
+                (d) =>
+                  '<li><span class="name">' + esc(d.name) + '</span>' +
+                  '<span class="badge b-blue">' + esc(d.type) + '</span>' +
+                  '<span class="badge ' + (d.status === '已交付' ? 'b-green' : d.status === '进行中' ? 'b-amber' : 'b-grey') + '">' + esc(d.status) + '</span>' +
+                  (d.url ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">打开链接</a>' : '<span class="badge b-grey">无链接</span>') +
+                  '<button type="button" class="del" data-act="delDeliv" data-id="' + d.id + '">删除</button></li>'
+              )
+              .join('') +
+            '</ul>'
+          : '<p class="hint">还没有交付物——验收阶段缺交付物不能通过。</p>';
+
+        const typeOpts = DELIV_TYPES.map((t) => '<option>' + t + '</option>').join('');
+        const statusOpts = DELIV_STATUS.map((t) => '<option>' + t + '</option>').join('');
+
+        return (
+          '<section class="sect"><h2>交付物</h2>' +
+          '<p class="hint">以链接形式挂载（文档、仓库、配置、录屏、报价单），标注类型与状态；报价记录也挂在这里，不做独立功能。</p>' +
+          list +
+          '<form class="inlineForm" data-form="addDeliv">' +
+          '<input type="text" name="name" placeholder="交付物名称" required>' +
+          '<select name="type">' + typeOpts + '</select>' +
+          '<select name="status">' + statusOpts + '</select>' +
+          '<input type="text" name="url" placeholder="链接 https://…">' +
+          '<button type="submit" class="btn sm">挂载</button>' +
+          '</form>' +
+          '</section>'
+        );
+      }
+
+      function acceptanceSection(e) {
+        const draft = ensureAccDraft(e);
+        const records = e.acceptance.length
+          ? e.acceptance
+              .slice()
+              .reverse()
+              .map((a) => {
+                const items = e.deliverables
+                  .map((d) => '<div>' + esc(d.name) + '：' + esc(a.items[d.id] || '通过') + '</div>')
+                  .join('');
+                return (
+                  '<div class="rec"><div class="recHead">' +
+                  '<span class="badge ' + (a.result === '通过' ? 'b-green' : 'b-red') + '">' + esc(a.result) + '</span>' +
+                  '<span>' + esc(a.by) + '</span><time>' + fmtTs(a.at) + '</time>' +
+                  '<span>改判不擦前一条</span></div>' +
+                  '<p class="conclusion">' + esc(a.conclusion) + '</p>' +
+                  '<dl>' + items + '</dl></div>'
+                );
+              })
+              .join('')
+          : '<p class="hint">还没有验收结论。</p>';
+
+        if (!e.deliverables.length) {
+          return (
+            '<section class="sect"><h2>验收</h2>' +
+            '<div class="notice">验收缺交付物不能通过：先在上面挂载交付物。</div>' +
+            records + '</section>'
+          );
+        }
+
+        const items = e.deliverables
+          .map((d) => {
+            const val = draft.items[d.id] || '通过';
+            const radio = (v) =>
+              '<label><input type="radio" name="acc-' + d.id + '" data-acc-item="' + d.id + '" value="' + v + '"' + (val === v ? ' checked' : '') + '>' + v + '</label>';
+            return '<div class="accItem"><span class="name">' + esc(d.name) + '</span>' + radio('通过') + radio('部分通过') + radio('未通过') + '</div>';
+          })
+          .join('');
+
+        return (
+          '<section class="sect"><h2>验收</h2>' +
+          '<p class="hint">客户与实施者逐项对照交付物清单；未通过必须在结论里写清原因，结论只追加不覆盖。</p>' +
+          '<form data-form="accept">' + items +
+          '<label class="fld"><span>验收结论（未通过必写原因）</span>' +
+          '<textarea name="conclusion" rows="3" required placeholder="逐项确认的结果与原因">' + esc(draft.conclusion) + '</textarea></label>' +
+          '<div class="toolbar"><button type="submit" class="btn">提交验收结论</button></div>' +
+          '</form>' +
+          '<div class="rec" style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px">' + records + '</div>' +
+          '</section>'
+        );
+      }
+
+      function feedbackSection(e) {
+        const draft = ensureFbDraft(e);
+        const records = e.feedback.length
+          ? e.feedback
+              .slice()
+              .reverse()
+              .map((f) => {
+                const badges =
+                  '<span class="badge ' + (f.complete ? 'b-green' : 'b-red') + '">' + (f.complete ? '完整' : '信息不全') + '</span>' +
+                  (f.doc ? '' : '<span class="badge b-amber">成果待补</span>');
+                return (
+                  '<div class="rec"><div class="recHead">' + badges +
+                  '<span>' + esc(f.by) + '</span><time>' + fmtTs(f.at) + '</time></div>' +
+                  '<dl>' +
+                  '<dt>原本怎样</dt><dd>' + esc(f.before || '（缺）') + '</dd>' +
+                  '<dt>现在怎样</dt><dd>' + esc(f.now || '（缺）') + '</dd>' +
+                  '<dt>用什么衡量</dt><dd>' + esc(f.measure || '（缺）') + '</dd>' +
+                  '<dt>问题反馈</dt><dd>' + esc(f.issues) + '</dd>' +
+                  '<dt>成果文档</dt><dd>' + (f.doc ? '<a href="' + esc(f.doc) + '" target="_blank" rel="noopener">' + esc(f.doc) + '</a>' : '待补') + '</dd>' +
+                  '</dl></div>'
+                );
+              })
+              .join('')
+          : '<p class="hint">还没有反馈。</p>';
+
+        return (
+          '<section class="sect"><h2>实施反馈</h2>' +
+          '<p class="hint">验收通过后入口自动出现。实际效果按三段记：原本怎样 → 现在怎样 → 用什么衡量；三段缺任一标记“信息不全”，不进案例库。</p>' +
+          '<form data-form="feedback">' +
+          '<label class="fld"><span>关联方案（立项时锁定的版本）</span>' +
+          '<div class="readonly">' + esc(e.solution) + ' ' + esc(SOLUTIONS[e.solution].version) + ' · ' + e.id + '</div></label>' +
+          '<label class="fld"><span>原本怎样</span><textarea name="before" rows="2">' + esc(draft.before) + '</textarea></label>' +
+          '<label class="fld"><span>现在怎样</span><textarea name="now" rows="2">' + esc(draft.now) + '</textarea></label>' +
+          '<label class="fld"><span>用什么衡量的（可附数据）</span><textarea name="measure" rows="2">' + esc(draft.measure) + '</textarea></label>' +
+          '<label class="fld"><span>成果文档链接（可后补，缺了标“待补”）</span><input type="text" name="doc" value="' + esc(draft.doc) + '" placeholder="https://…"></label>' +
+          '<label class="fld"><span>问题反馈（必填）</span><textarea name="issues" rows="2" required>' + esc(draft.issues) + '</textarea></label>' +
+          '<label class="fld"><span>提交人</span><input type="text" name="by" value="' + esc(draft.by) + '" required></label>' +
+          '<div class="toolbar"><button type="submit" class="btn">提交实施反馈</button></div>' +
+          '</form>' +
+          '<div class="rec" style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px">' + records + '</div>' +
+          '</section>'
+        );
+      }
+
+      function demandSection(e) {
+        const latest = e.demands[e.demands.length - 1];
+        const history = e.demands
+          .slice()
+          .reverse()
+          .map(
+            (d) =>
+              '<li><time>' + fmtTs(d.at) + '</time><span>v' + d.v + ' · ' + esc(d.by) + '：' + esc(d.summary) + '</span></li>'
+          )
+          .join('');
+
+        const edit =
+          e.stageIndex === MIN_STAGE
+            ? '<form data-form="saveDemand">' +
+              '<label class="fld"><span>重填需求单（保存生成新版本，历史不覆盖）</span>' +
+              '<textarea name="summary" rows="3" required placeholder="现状、痛点、范围（做什么 / 不做什么）、约束">' + esc(e.demandDraft || '') + '</textarea></label>' +
+              '<div class="toolbar"><button type="submit" class="btn">存为新版本</button></div>' +
+              '</form>'
+            : '<p class="hint">需求有变：回退到方案指定阶段重填，每次保存生成新版本并标注变更时间与变更人。</p>';
+
+        return (
+          '<section class="sect"><h2>需求单与变更历史</h2>' +
+          '<p class="hint">当前 v' + latest.v + '（' + esc(latest.by) + ' 提交）：' + esc(latest.summary) + '</p>' +
+          '<ul class="hist">' + history + '</ul>' +
+          edit +
+          '</section>'
+        );
+      }
+
+      function detailView(e) {
+        const sol = SOLUTIONS[e.solution];
+        const due = fmtDue(e.dueAt);
+        const owner = e.owner
+          ? '<span class="badge b-blue">' + esc(e.owner) + '</span>'
+          : '<span class="badge b-red">未指派负责人</span><button type="button" class="btn sm" data-act="assign">指派负责人</button>';
+
+        return (
+          '<button type="button" class="back" data-act="back">← 返回列表</button>' +
+          '<header class="dhead"><h1>' + esc(e.solution) + ' · ' + esc(e.client) + '</h1>' +
+          '<div class="meta">' + owner +
+          '<span class="chip">方案版本 ' + esc(sol.version) + '（立项时锁定，改版不影响本项目）</span>' +
+          '<span class="chip">' + e.id + '</span>' +
+          '<span class="chip' + (due.late ? ' late' : '') + '">' + due.text + '</span>' +
+          '</div></header>' +
+          stageSection(e) +
+          stepsSection(e, sol) +
+          deliverablesSection(e) +
+          (e.stageIndex >= 5 ? acceptanceSection(e) : '') +
+          (isPassed(e) ? feedbackSection(e) : '') +
+          demandSection(e) +
+          '<p class="boundary">客户不在本工作台：客户在方案站“我的实施”只读查看当前阶段、待配合事项与交付物。推进、跳过、回退都留记录，验收结论只追加不覆盖。</p>'
+        );
+      }
+
+      // ---------- 渲染 ----------
+
+      function render(keepScroll) {
+        const y = window.scrollY;
+        const app = document.getElementById('app');
+        app.innerHTML = state.view === 'list' ? listView() : detailView(cur());
+        if (keepScroll) window.scrollTo(0, y);
+        else window.scrollTo(0, 0);
+      }
+
+      function stepProgressText(e) {
+        return e.steps.filter((s) => s.done).length + '/' + e.steps.length + ' 已完成';
+      }
+
+      // ---------- 弹窗 ----------
+
+      function openModal({ title, fields, submitText, onSubmit }) {
+        const wrap = document.getElementById('modal');
+        document.getElementById('mTitle').textContent = title;
+        const form = document.getElementById('mForm');
+        form.innerHTML =
+          fields
+            .map((f) => {
+              const req = f.required ? ' required' : '';
+              let control;
+              if (f.type === 'textarea') {
+                control = '<textarea name="' + f.name + '" rows="3"' + req + ' placeholder="' + esc(f.placeholder || '') + '"></textarea>';
+              } else if (f.type === 'select') {
+                control = '<select name="' + f.name + '">' + f.options.map((o) => '<option value="' + esc(o) + '">' + esc(o) + '</option>').join('') + '</select>';
+              } else {
+                control = '<input type="text" name="' + f.name + '"' + req + ' placeholder="' + esc(f.placeholder || '') + '">';
+              }
+              return '<label class="fld"><span>' + esc(f.label) + '</span>' + control + '</label>';
+            })
+            .join('') +
+          '<div class="mBtns"><button type="button" class="btn ghost" id="mCancel">取消</button>' +
+          '<button type="submit" class="btn">' + esc(submitText || '确定') + '</button></div>';
+
+        const close = () => {
+          wrap.hidden = true;
+          form.onsubmit = null;
+          document.getElementById('mCancel').onclick = null;
+        };
+        form.onsubmit = (ev) => {
+          ev.preventDefault();
+          const data = Object.fromEntries(new FormData(form).entries());
+          close();
+          onSubmit(data);
+        };
+        document.getElementById('mCancel').onclick = close;
+        wrap.hidden = false;
+        const first = form.querySelector('textarea, input, select');
+        if (first) first.focus();
+      }
+
+      function openDiffModal(e) {
+        const text = buildDiff(e);
+        const wrap = document.getElementById('modal');
+        document.getElementById('mTitle').textContent = '步骤差异 · ' + e.id;
+        const form = document.getElementById('mForm');
+        form.innerHTML =
+          '<div class="diffPre">' + esc(text) + '</div>' +
+          '<div class="mBtns"><button type="button" class="btn ghost" id="mCancel">关闭</button>' +
+          '<button type="button" class="btn" id="mDownload">下载 .txt</button></div>';
+        const close = () => {
+          wrap.hidden = true;
+          document.getElementById('mCancel').onclick = null;
+          document.getElementById('mDownload').onclick = null;
+        };
+        document.getElementById('mCancel').onclick = close;
+        document.getElementById('mDownload').onclick = () => {
+          const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = e.id + '-步骤差异.txt';
+          a.click();
+          URL.revokeObjectURL(a.href);
+        };
+        wrap.hidden = false;
+      }
+
+      function buildDiff(e) {
+        const sol = SOLUTIONS[e.solution];
+        const def = sol.defaultSteps;
+        const curTexts = e.steps.map((s) => s.text);
+        const added = curTexts.filter((t) => !def.includes(t));
+        const removed = def.filter((t) => !curTexts.includes(t));
+        const lines = [
+          '步骤差异 · ' + e.id + ' · ' + e.solution + '（方案 ' + sol.version + '）',
+          '客户：' + e.client + '　导出：' + fmtTs(Date.now()),
+          '',
+          '默认清单 ' + def.length + ' 步，当前清单 ' + e.steps.length + ' 步',
+          '新增 ' + added.length + ' 步：' + (added.length ? '' : '无'),
+          ...added.map((t, i) => '  ' + (i + 1) + '. ' + t),
+          '不在清单 ' + removed.length + ' 步：' + (removed.length ? '' : '无'),
+          ...removed.map((t, i) => '  ' + (i + 1) + '. ' + t),
+          '',
+          '当前清单：',
+          ...e.steps.map((s, i) => '  ' + (i + 1) + '. [' + (s.done ? 'x' : ' ') + '] ' + s.text + (s.record ? ' — ' + s.record : '') + (s.link ? ' — ' + s.link : '')),
+        ];
+        return lines.join('\n');
+      }
+
+      // ---------- 动作 ----------
+
+      function doAdvance(e) {
+        const guard = advanceGuard(e);
+        if (guard) {
+          alert(guard);
+          return;
+        }
+        const next = STAGES[e.stageIndex + 1];
+        openModal({
+          title: '推进到「' + next.name + '」',
+          fields: [
+            {
+              name: 'note',
+              label: '本阶段产出物或推进说明（必填，记入推进记录）',
+              type: 'textarea',
+              required: true,
+              placeholder: '例：方案选型结论 / 交付物链接 / 推进说明',
+            },
+          ],
+          submitText: '推进',
+          onSubmit: (v) => {
+            const from = e.stageIndex;
+            e.history.push({ action: 'advance', from, to: from + 1, note: v.note.trim(), at: Date.now(), by: CURRENT_USER });
+            e.stageIndex = from + 1;
+            toast('已推进到「' + STAGES[from + 1].name + '」');
+            render(true);
+          },
+        });
+      }
+
+      function doSkip(e) {
+        const guard = advanceGuard(e);
+        if (guard) {
+          alert(guard);
+          return;
+        }
+        const stage = STAGES[e.stageIndex];
+        openModal({
+          title: '跳过「' + stage.name + '」',
+          fields: [{ name: 'reason', label: '跳过原因（必填，记入推进记录）', type: 'textarea', required: true }],
+          submitText: '跳过',
+          onSubmit: (v) => {
+            const from = e.stageIndex;
+            e.history.push({ action: 'skip', from, to: from + 1, note: v.reason.trim(), at: Date.now(), by: CURRENT_USER });
+            e.stageIndex = from + 1;
+            toast('已跳过「' + stage.name + '」，原因已留痕');
+            render(true);
+          },
+        });
+      }
+
+      function doRollback(e) {
+        const from = e.stageIndex;
+        openModal({
+          title: '回退到「' + STAGES[from - 1].name + '」',
+          fields: [{ name: 'note', label: '回退说明（必填，保留记录）', type: 'textarea', required: true }],
+          submitText: '回退',
+          onSubmit: (v) => {
+            e.history.push({ action: 'rollback', from, to: from - 1, note: v.note.trim(), at: Date.now(), by: CURRENT_USER });
+            e.stageIndex = from - 1;
+            toast('已回退到「' + STAGES[from - 1].name + '」');
+            render(true);
+          },
+        });
+      }
+
+      function doAssign(e) {
+        openModal({
+          title: '指派负责人',
+          fields: [{ name: 'owner', label: '选择 FDE', type: 'select', options: FDES }],
+          submitText: '指派',
+          onSubmit: (v) => {
+            e.owner = v.owner;
+            toast('已指派给 ' + v.owner);
+            render(true);
+          },
+        });
+      }
+
+      function submitAcceptance(e, form) {
+        if (!e.deliverables.length) {
+          alert('验收缺交付物不能通过：先挂载交付物。');
+          return;
+        }
+        const draft = ensureAccDraft(e);
+        const conclusion = form.elements.conclusion.value.trim();
+        if (!conclusion) return;
+        const items = {};
+        let fail = false;
+        let partial = false;
+        for (const d of e.deliverables) {
+          const v = draft.items[d.id] || '通过';
+          items[d.id] = v;
+          if (v === '未通过') fail = true;
+          if (v === '部分通过') partial = true;
+        }
+        const result = fail ? '未通过' : partial ? '部分通过' : '通过';
+        e.acceptance.push({ at: Date.now(), by: CURRENT_USER, items, conclusion, result });
+        e.accDraft = { items: {}, conclusion: '' };
+        toast(result === '通过' ? '验收通过，实施反馈入口已出现' : '验收结论已记录：' + result + '（可改判，前一条保留）');
+        render(true);
+      }
+
+      function submitFeedback(e, form) {
+        const draft = ensureFbDraft(e);
+        const before = form.elements.before.value.trim();
+        const now = form.elements.now.value.trim();
+        const measure = form.elements.measure.value.trim();
+        const doc = form.elements.doc.value.trim();
+        const issues = form.elements.issues.value.trim();
+        const by = form.elements.by.value.trim();
+        if (!issues) return;
+        if (!before && !now && !measure) {
+          alert('实际效果必填：按“原本怎样 → 现在怎样 → 用什么衡量”至少写全三段。');
+          return;
+        }
+        const complete = !!(before && now && measure);
+        e.feedback.push({ at: Date.now(), by: by || CURRENT_USER, before, now, measure, doc, issues, complete });
+        e.fbDraft = null;
+        toast(complete ? '反馈已提交' : '反馈已提交，标记为“信息不全”，不进案例库');
+        render(true);
+      }
+
+      function saveDemand(e, form) {
+        const text = form.elements.summary.value.trim();
+        if (!text) return;
+        const v = e.demands[e.demands.length - 1].v + 1;
+        const at = Date.now();
+        e.demands.push({ v, at, by: CURRENT_USER, summary: text });
+        e.history.push({ action: 'demand', v, note: text, at, by: CURRENT_USER });
+        e.demandDraft = '';
+        toast('需求单已存为 v' + v + '，历史版本保留');
+        render(true);
+      }
+
+      // ---------- 事件 ----------
+
+      const app = document.getElementById('app');
+
+      app.addEventListener('click', (ev) => {
+        const el = ev.target.closest('[data-act]');
+        if (!el) return;
+        const act = el.dataset.act;
+        if (act === 'open') {
+          state.view = 'detail';
+          state.currentId = el.dataset.id;
+          render(false);
+          return;
+        }
+        // 列表态的动作不依赖当前 Engagement，先于 cur() 分发
+        if (act === 'back') {
+          state.view = 'list';
+          state.currentId = null;
+          render(false);
+          return;
+        }
+        if (act === 'resetFilters') {
+          state.filters = { client: '', owner: '', stage: '' };
+          render(true);
+          return;
+        }
+        const e = cur();
+        if (!e) return;
+        if (act === 'advance') {
+          doAdvance(e);
+        } else if (act === 'skip') {
+          doSkip(e);
+        } else if (act === 'rollback') {
+          doRollback(e);
+        } else if (act === 'assign') {
+          doAssign(e);
+        } else if (act === 'delStep') {
+          e.steps = e.steps.filter((s) => s.id !== el.dataset.id);
+          toast('已删除步骤');
+          render(true);
+        } else if (act === 'delDeliv') {
+          e.deliverables = e.deliverables.filter((d) => d.id !== el.dataset.id);
+          toast('已删除交付物');
+          render(true);
+        } else if (act === 'exportDiff') {
+          openDiffModal(e);
+        }
+      });
+
+      app.addEventListener('change', (ev) => {
+        const t = ev.target;
+        if (t.dataset.filter) {
+          state.filters[t.dataset.filter] = t.value;
+          render(true);
+          return;
+        }
+        const e = cur();
+        if (!e) return;
+        if (t.dataset.stepDone) {
+          const s = e.steps.find((x) => x.id === t.dataset.stepDone);
+          if (s) {
+            s.done = t.checked;
+            const p = document.getElementById('stepProgress');
+            if (p) p.textContent = stepProgressText(e);
+            const li = t.closest('li');
+            if (li) li.classList.toggle('done', s.done);
+          }
+        } else if (t.dataset.accItem) {
+          ensureAccDraft(e).items[t.dataset.accItem] = t.value;
+        }
+      });
+
+      // 步骤字段按 data 属性存，表单字段按 name 存草稿：重渲染不丢打到一半的内容
+      app.addEventListener('input', (ev) => {
+        const t = ev.target;
+        const e = cur();
+        if (!e) return;
+        if (t.dataset.stepField) {
+          const s = e.steps.find((x) => x.id === t.dataset.id);
+          if (s) s[t.dataset.stepField] = t.value;
+        } else if (t.name === 'conclusion') {
+          ensureAccDraft(e).conclusion = t.value;
+        } else if (['before', 'now', 'measure', 'doc', 'issues', 'by'].includes(t.name)) {
+          ensureFbDraft(e)[t.name] = t.value;
+        } else if (t.name === 'summary') {
+          e.demandDraft = t.value;
+        }
+      });
+
+      app.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const form = ev.target;
+        const e = cur();
+        if (!e) return;
+        const kind = form.dataset.form;
+        if (kind === 'addStep') {
+          const text = form.elements.text.value.trim();
+          if (!text) return;
+          e.steps.push({ id: uid('s'), text, done: false, record: '', link: '' });
+          toast('已添加步骤');
+          render(true);
+        } else if (kind === 'addDeliv') {
+          const name = form.elements.name.value.trim();
+          if (!name) return;
+          e.deliverables.push({ id: uid('d'), name, type: form.elements.type.value, status: form.elements.status.value, url: form.elements.url.value.trim() });
+          toast('交付物已挂载');
+          render(true);
+        } else if (kind === 'accept') {
+          submitAcceptance(e, form);
+        } else if (kind === 'feedback') {
+          submitFeedback(e, form);
+        } else if (kind === 'saveDemand') {
+          saveDemand(e, form);
+        }
+      });
+
+
+      document.getElementById('modal').addEventListener('click', (ev) => {
+        if (ev.target.id === 'modal') ev.target.hidden = true;
+      });
+
+      render(false);
+    </script>
+  </body>
+</html>
