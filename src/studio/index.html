@@ -750,6 +750,127 @@
         transform: translateX(-50%) translateY(0);
       }
 
+      .tabs {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .tab {
+        border: 0;
+        background: transparent;
+        padding: 9px 14px;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--muted);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+      }
+
+      .tab:hover {
+        color: var(--ink);
+      }
+
+      .tab.active {
+        color: var(--ink);
+        border-bottom-color: var(--ink);
+      }
+
+      .row.solRow {
+        grid-template-columns: minmax(240px, 1.5fr) 110px 100px 90px minmax(150px, auto);
+      }
+
+      .verList {
+        list-style: none;
+        padding: 0;
+        margin: 14px 0 0;
+      }
+
+      .verList li {
+        padding: 12px 0;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+      }
+
+      .verList li:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+
+      .verHead {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .verNote {
+        margin-top: 6px;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #3d4452;
+      }
+
+      .verList details {
+        margin-top: 8px;
+        font-size: 13px;
+      }
+
+      .verList summary {
+        cursor: pointer;
+        color: var(--muted);
+      }
+
+      .verList ol,
+      .verSteps {
+        margin: 6px 0 0;
+        padding-left: 20px;
+        font-size: 14px;
+        line-height: 1.9;
+        color: #3d4452;
+      }
+
+      .engList {
+        list-style: none;
+        padding: 0;
+        margin: 14px 0 0;
+      }
+
+      .engList li {
+        border-top: 1px solid var(--line);
+      }
+
+      .engList li:first-child {
+        border-top: 0;
+      }
+
+      .engList button {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 10px 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        text-align: left;
+        font-size: 14px;
+        color: inherit;
+      }
+
+      .engList button:hover {
+        background: #f4f7fd;
+      }
+
+      a.chip {
+        text-decoration: none;
+      }
+
       @media (max-width: 860px) {
         .row {
           grid-template-columns: 1fr;
@@ -777,9 +898,10 @@
     <script>
       'use strict';
       /*
-       * Engagement 工作台原型（设计依据：docs/intro/index.md，对应需求 Q-19~Q-26）。
+       * Engagement 工作台原型 v0.2（设计依据：docs/intro/index.md、docs/model/index.md）。
+       * 两个页签：工作台管理 Engagement（Q-19~Q-26），方案管理管 Solution 与版本（Q-29~Q-32）。
        * 数据在内存，刷新即重置；方案步骤的默认清单与 src/lite 清单同口径。
-       * provider 加 engagement 资源后，把 seed换成接口读取即可。
+       * provider 加 solution 与 engagement 资源后，把 seed 换成接口读取即可。
        */
       const DAY = 86400000;
       const HOUR = 3600000;
@@ -803,44 +925,248 @@
       // 立项即落在方案匹配，状态“待匹配”（Q-16）
       const BORN_STAGE = 2;
 
-      const SOLUTIONS = {
-        'AI 办公平台选择': { version: 'v0.1', defaultSteps: [] },
-        '工程生命周期交付': {
-          version: 'v1.0',
-          defaultSteps: [
-            '规划：需求与任务管理',
-            '开发：子模块化开发管理',
-            'Git 规范：提交类型、分支命名与子模块维护',
-            '构建：构建状态管理',
-            '测试：测试状态与覆盖率',
-            '发布：版本发布与审计',
-            '部署：持续部署',
-            '运维：日常运维',
-            '监控：运行监控',
-          ],
-        },
-        '商务调研：从识别客户到项目启动': {
-          version: 'v1.0',
-          defaultSteps: [
-            '识别客户与定义服务：先判类型与痛点，再匹配交付风格',
-            '获取销售线索：鉴别真伪后引私信入私域',
-            '评估项目需求：数据源、交付成果、字段、量级、合规与反爬',
-            '组建团队与协作：销售到实施的分工与移交',
-            '售前清单验收：逐项核对后进入报价',
-          ],
-        },
-        '人才培养体系': {
-          version: 'v1.0',
-          defaultSteps: [
-            '以真实业务为教材：工作即课堂',
-            '授之以渔：先给框架，用提问代替给答案',
-            '渐进式授权：示范到逐步接手，管理者兜底',
-            'AI 是思考的脚手架：结论必须自己复述消化',
-            '终点是教别人干：沉淀为手册才属于组织',
-            '按阶段一人一策：新人、骨干、高管节奏不同',
-          ],
-        },
+      // 方案本体与版本：状态机、版本历史、来源登记（需求 Q-29~Q-32）
+      const DIRECTIONS = ['工程交付', '商务接单', '人才培养与雇佣', '需求与设计', '办公工作流'];
+      const SOL_STATUS = {
+        draft: { label: '草稿', cls: 'b-grey' },
+        review: { label: '待评审', cls: 'b-amber' },
+        listed: { label: '已上架', cls: 'b-green' },
+        offline: { label: '已下架', cls: 'b-grey' },
+        deprecated: { label: '已废弃', cls: 'b-red' },
       };
+
+      const solutions = [
+        {
+          name: '工程生命周期交付',
+          direction: '工程交付',
+          summary: '把一个工程从规划到监控按阶段逐项交付，每阶段有明确动作与验收。',
+          source: 'https://github.com/quanttide/quanttide-devops/blob/main/docs/handbook/stage/index.md',
+          sourceLabel: 'devops handbook',
+          status: 'listed',
+          versions: [
+            {
+              version: 'v1.0',
+              note: '初始上架',
+              at: NOW - 30 * DAY,
+              publishedAt: NOW - 30 * DAY,
+              by: '林实施',
+              reviewer: '周顾问',
+              steps: [
+                '规划：需求与任务管理',
+                '开发：子模块化开发管理',
+                'Git 规范：提交类型、分支命名与子模块维护',
+                '构建：构建状态管理',
+                '测试：测试状态与覆盖率',
+                '发布：版本发布与审计',
+                '部署：持续部署',
+                '运维：日常运维',
+                '监控：运行监控',
+              ],
+            },
+            {
+              version: 'v1.1',
+              note: '发布补回滚预案、监控补告警，同步更新步骤清单',
+              at: NOW - 12 * HOUR,
+              publishedAt: NOW - 12 * HOUR,
+              by: '林实施',
+              reviewer: '周顾问',
+              steps: [
+                '规划：需求与任务管理',
+                '开发：子模块化开发管理',
+                'Git 规范：提交类型、分支命名与子模块维护',
+                '构建：构建状态管理',
+                '测试：测试状态与覆盖率',
+                '发布：版本发布、审计与回滚预案',
+                '部署：持续部署',
+                '运维：日常运维',
+                '监控：运行监控与告警',
+              ],
+            },
+          ],
+          logs: [{ at: NOW - 12 * HOUR, by: '林实施', text: '发布新版本 v1.1：发布补回滚预案、监控补告警' }],
+        },
+        {
+          name: 'DevOps 工程',
+          direction: '工程交付',
+          summary: 'GitHub 仓库 → Git tag → GitHub Actions → 官网等上线位置。',
+          source: 'https://github.com/quanttide/quanttide-devops/blob/main/docs/handbook/stage/release/publish.md',
+          sourceLabel: 'devops handbook',
+          status: 'listed',
+          versions: [
+            {
+              version: 'v1.0',
+              note: '初始上架',
+              at: NOW - 35 * DAY,
+              publishedAt: NOW - 35 * DAY,
+              by: '林实施',
+              reviewer: '周顾问',
+              steps: [
+                'GitHub 仓库：代码与文档入库，仓库是唯一交付源',
+                'Git tag：打 tag 即定版本，且 tag 一发就触发上线',
+                'GitHub Actions：由 tag 触发工作流，构建并发布制品',
+                '官网等部署或上线位置：产物落到官网、应用或包仓',
+              ],
+            },
+          ],
+          logs: [],
+        },
+        {
+          name: '商务调研：从识别客户到项目启动',
+          direction: '商务接单',
+          summary: '售前阶段的完整走法，任何一项基石不明确都不进入报价。',
+          source: 'https://github.com/quanttide/quanttide-business/blob/main/docs/handbook/intro/clarify.md',
+          sourceLabel: 'business handbook',
+          status: 'listed',
+          versions: [
+            {
+              version: 'v1.0',
+              note: '初始上架',
+              at: NOW - 40 * DAY,
+              publishedAt: NOW - 40 * DAY,
+              by: '周顾问',
+              reviewer: '林实施',
+              steps: [
+                '识别客户与定义服务：先判类型与痛点，再匹配交付风格',
+                '获取销售线索：鉴别真伪后引私信入私域',
+                '评估项目需求：数据源、交付成果、字段、量级、合规与反爬',
+                '组建团队与协作：销售到实施的分工与移交',
+                '售前清单验收：逐项核对后进入报价',
+              ],
+            },
+          ],
+          logs: [],
+        },
+        {
+          name: '人才培养体系',
+          direction: '人才培养与雇佣',
+          summary: '以真实业务为教材，在容错空间中完成从执行到思考再到带人的角色跃迁。',
+          source: 'https://github.com/quanttide/quanttide-human/blob/main/docs/handbook/training/index.md',
+          sourceLabel: 'human handbook',
+          status: 'listed',
+          versions: [
+            {
+              version: 'v1.0',
+              note: '初始上架',
+              at: NOW - 40 * DAY,
+              publishedAt: NOW - 40 * DAY,
+              by: '林实施',
+              reviewer: '周顾问',
+              steps: [
+                '以真实业务为教材：工作即课堂',
+                '授之以渔：先给框架，用提问代替给答案',
+                '渐进式授权：示范到逐步接手，管理者兜底',
+                'AI 是思考的脚手架：结论必须自己复述消化',
+                '终点是教别人干：沉淀为手册才属于组织',
+                '按阶段一人一策：新人、骨干、高管节奏不同',
+              ],
+            },
+            {
+              version: 'v1.1',
+              note: '依据实训基地实施反馈，手册补晋升通道一章',
+              at: NOW - 1 * HOUR,
+              publishedAt: NOW - 1 * HOUR,
+              by: '林实施',
+              reviewer: '周顾问',
+              steps: [
+                '以真实业务为教材：工作即课堂',
+                '授之以渔：先给框架，用提问代替给答案',
+                '渐进式授权：示范到逐步接手，管理者兜底',
+                'AI 是思考的脚手架：结论必须自己复述消化',
+                '终点是教别人干：沉淀为手册才属于组织',
+                '按阶段一人一策：新人、骨干、高管节奏不同',
+                '晋升通道：把晋升标准写进手册第三章',
+              ],
+            },
+          ],
+          logs: [{ at: NOW - 1 * HOUR, by: '林实施', text: '发布新版本 v1.1：依据实训基地反馈补晋升通道一章' }],
+        },
+        {
+          name: '需求梳理五步',
+          direction: '需求与设计',
+          summary: '自下而上从素材归纳出用户故事地图，结构从素材浮现，不预设骨架再填内容。',
+          source: 'https://github.com/quanttide/quanttide-product/blob/main/docs/handbook/stage/clarify.md',
+          sourceLabel: 'product handbook',
+          status: 'review',
+          versions: [
+            {
+              version: 'v1.0',
+              note: '初始稿，待评审',
+              at: NOW - 1 * DAY,
+              by: '周顾问',
+              reviewer: null,
+              steps: [
+                '确定用户画像：一行定视角，不自行假设',
+                '收集素材：捕捉「用户要…」句式，保留来源',
+                '归纳层级：活动、任务、故事细节三层',
+                '人工调整：人调层级与颗粒度，反馈给 AI',
+                '评审确认：主线清晰、视角一致、素材无遗漏',
+              ],
+            },
+          ],
+          logs: [{ at: NOW - 1 * DAY, by: '周顾问', text: '提交评审（v1.0）' }],
+        },
+        {
+          name: 'AI 办公平台选择',
+          direction: '办公工作流',
+          summary: '企业 AI 办公升级改造的平台选型：WorkBuddy 是计算单元，腾讯文档是存储单元。',
+          source: 'https://github.com/quanttide/quanttide-profile-of-consulting-management/blob/main/vibe-working/platform-decision/index.md',
+          sourceLabel: '咨询档案',
+          status: 'listed',
+          versions: [
+            {
+              version: 'v0.1',
+              note: '初始上架（方案已形成，步骤随实施补充）',
+              at: NOW - 20 * DAY,
+              publishedAt: NOW - 20 * DAY,
+              by: '林实施',
+              reviewer: '周顾问',
+              steps: [],
+            },
+          ],
+          logs: [],
+        },
+        {
+          name: 'AI 编程工作流',
+          direction: '办公工作流',
+          summary: '把 AI 编程工作流落到团队日常开发里：选工具、定边界、跑试点。',
+          source: '',
+          sourceLabel: '',
+          status: 'draft',
+          versions: [
+            {
+              version: 'v0.1',
+              note: '初始草稿',
+              at: NOW - 3 * HOUR,
+              by: '林实施',
+              reviewer: null,
+              steps: [
+                '梳理团队研发流程与 AI 可介入点',
+                '选定代码助手与权限边界',
+                '试点团队落地并收集问题',
+              ],
+            },
+          ],
+          logs: [{ at: NOW - 3 * HOUR, by: '林实施', text: '登记新方案（草稿 v0.1）' }],
+        },
+      ];
+
+      function findSolution(name) {
+        return solutions.find((s) => s.name === name);
+      }
+
+      function currentVersion(sol) {
+        return sol.versions[sol.versions.length - 1];
+      }
+
+      function versionOf(sol, v) {
+        return sol.versions.find((x) => x.version === v) || currentVersion(sol);
+      }
+
+      function nextVersion(v) {
+        const m = /^v(\d+)\.(\d+)$/.exec(v);
+        if (!m) return v + '.1';
+        return 'v' + m[1] + '.' + (Number(m[2]) + 1);
+      }
 
       const DELIV_TYPES = ['文档', '仓库', '配置', '录屏', '报价单'];
       const DELIV_STATUS = ['已交付', '进行中', '待补'];
@@ -856,6 +1182,7 @@
         {
           id: 'EG-01',
           solution: 'AI 办公平台选择',
+          solutionVersion: 'v0.1',
           client: 'CEO 办公室',
           owner: '林实施',
           createdAt: NOW - 6 * DAY,
@@ -921,12 +1248,13 @@
         {
           id: 'EG-02',
           solution: '工程生命周期交付',
+          solutionVersion: 'v1.0',
           client: '实训基地',
           owner: null,
           createdAt: NOW - 25 * HOUR,
           dueAt: NOW + 21 * DAY,
           stageIndex: BORN_STAGE,
-          steps: mkSteps(SOLUTIONS['工程生命周期交付'].defaultSteps),
+          steps: mkSteps(versionOf(findSolution('工程生命周期交付'), 'v1.0').steps),
           deliverables: [],
           acceptance: [],
           feedback: [],
@@ -943,6 +1271,7 @@
         {
           id: 'EG-03',
           solution: '商务调研：从识别客户到项目启动',
+          solutionVersion: 'v1.0',
           client: '示例销售企业',
           owner: '周顾问',
           createdAt: NOW - 12 * DAY,
@@ -976,6 +1305,7 @@
         {
           id: 'EG-04',
           solution: '人才培养体系',
+          solutionVersion: 'v1.0',
           client: '实训基地',
           owner: '林实施',
           createdAt: NOW - 18 * DAY,
@@ -1028,7 +1358,7 @@
         },
       ];
 
-      const state = { view: 'list', currentId: null, filters: { client: '', owner: '', stage: '' } };
+      const state = { view: 'list', currentId: null, currentSol: null, filters: { client: '', owner: '', stage: '' }, solFilter: '' };
 
       // ---------- 工具 ----------
 
@@ -1056,6 +1386,10 @@
 
       function cur() {
         return engagements.find((e) => e.id === state.currentId);
+      }
+
+      function curSol() {
+        return state.view === 'solution' ? findSolution(state.currentSol) : null;
       }
 
       function latestAccept(e) {
@@ -1168,7 +1502,7 @@
           '<header class="hero">' +
           '<h1>量潮咨询 · Engagement 工作台</h1>' +
           '<p>按阶段分组，回答三个问题：手上有哪几个项目、每个到哪一步、下一步等谁。</p>' +
-          '<span class="identity">当前身份：' + CURRENT_USER + '（FDE）· 原型数据在内存，刷新即重置</span>' +
+          '<span class="identity">当前身份：' + CURRENT_USER + '（FDE）· 原型 v0.2 · 数据在内存，刷新即重置</span>' +
           '</header>' + filters + body
         );
       }
@@ -1224,11 +1558,11 @@
         return h.note || '';
       }
 
-      function stepsSection(e, sol) {
+      function stepsSection(e, sol, ver) {
         const done = e.steps.filter((s) => s.done).length;
         const progress = done + '/' + e.steps.length + ' 已完成';
-        const base = sol.defaultSteps.length
-          ? '默认清单来自方案 ' + sol.version + '（' + sol.defaultSteps.length + ' 步），现场改动记在这里'
+        const base = ver.steps.length
+          ? '默认清单来自方案 ' + ver.version + '（' + ver.steps.length + ' 步），现场改动记在这里'
           : '方案待分解，步骤随实施补充';
 
         const list = e.steps.length
@@ -1377,7 +1711,7 @@
           '<p class="hint">验收通过后入口自动出现。实际效果按三段记：原本怎样 → 现在怎样 → 用什么衡量；三段缺任一标记“信息不全”，不进案例库。</p>' +
           '<form data-form="feedback">' +
           '<label class="fld"><span>关联方案（立项时锁定的版本）</span>' +
-          '<div class="readonly">' + esc(e.solution) + ' ' + esc(SOLUTIONS[e.solution].version) + ' · ' + e.id + '</div></label>' +
+          '<div class="readonly">' + esc(e.solution) + ' ' + esc(e.solutionVersion) + ' · ' + e.id + '</div></label>' +
           '<label class="fld"><span>原本怎样</span><textarea name="before" rows="2">' + esc(draft.before) + '</textarea></label>' +
           '<label class="fld"><span>现在怎样</span><textarea name="now" rows="2">' + esc(draft.now) + '</textarea></label>' +
           '<label class="fld"><span>用什么衡量的（可附数据）</span><textarea name="measure" rows="2">' + esc(draft.measure) + '</textarea></label>' +
@@ -1421,22 +1755,26 @@
       }
 
       function detailView(e) {
-        const sol = SOLUTIONS[e.solution];
+        const sol = findSolution(e.solution);
+        const ver = versionOf(sol, e.solutionVersion);
+        const curVer = currentVersion(sol);
         const due = fmtDue(e.dueAt);
         const owner = e.owner
           ? '<span class="badge b-blue">' + esc(e.owner) + '</span>'
           : '<span class="badge b-red">未指派负责人</span><button type="button" class="btn sm" data-act="assign">指派负责人</button>';
 
         return (
-          '<button type="button" class="back" data-act="back">← 返回列表</button>' +
+          '<button type="button" class="back" data-act="back">← 返回工作台</button>' +
           '<header class="dhead"><h1>' + esc(e.solution) + ' · ' + esc(e.client) + '</h1>' +
           '<div class="meta">' + owner +
-          '<span class="chip">方案版本 ' + esc(sol.version) + '（立项时锁定，改版不影响本项目）</span>' +
+          '<span class="chip">方案版本 ' + esc(e.solutionVersion) + '（立项时锁定，改版不影响本项目）</span>' +
+          (curVer.version !== e.solutionVersion ? '<span class="chip">方案已发新版 ' + esc(curVer.version) + '</span>' : '') +
+          '<button type="button" class="btn ghost sm" data-act="viewSolution">查看方案</button>' +
           '<span class="chip">' + e.id + '</span>' +
           '<span class="chip' + (due.late ? ' late' : '') + '">' + due.text + '</span>' +
           '</div></header>' +
           stageSection(e) +
-          stepsSection(e, sol) +
+          stepsSection(e, sol, ver) +
           deliverablesSection(e) +
           (e.stageIndex >= 5 ? acceptanceSection(e) : '') +
           (isPassed(e) ? feedbackSection(e) : '') +
@@ -1445,12 +1783,190 @@
         );
       }
 
+      // ---------- 方案管理（Solution） ----------
+
+      function navHtml() {
+        const engActive = state.view === 'list' || state.view === 'detail';
+        const tab = (key, label, active) =>
+          '<button type="button" class="tab' + (active ? ' active' : '') + '" data-act="nav" data-pane="' + key + '">' + label + '</button>';
+        return '<nav class="tabs" aria-label="主导航">' + tab('engagements', '工作台', engActive) + tab('solutions', '方案管理', !engActive) + '</nav>';
+      }
+
+      function solutionListView() {
+        const f = state.solFilter;
+        const filtered = solutions.filter((s) => !f || s.status === f);
+        const opt = (v, label, sel) => '<option value="' + esc(v) + '"' + (sel === v ? ' selected' : '') + '>' + esc(label) + '</option>';
+        const filters =
+          '<div class="filters">' +
+          '<label>状态 <select data-sol-filter>' + opt('', '全部', f) +
+          Object.entries(SOL_STATUS).map(([k, v]) => opt(k, v.label, f)).join('') +
+          '</select></label>' +
+          '<button type="button" class="btn sm" data-act="newSolution">登记新方案</button>' +
+          '</div>';
+
+        const head =
+          '<div class="tableWrap"><div class="row solRow head">' +
+          '<span>方案（名称 · 方向）</span><span>状态</span><span>当前版本</span><span>在用项目</span><span>来源</span>' +
+          '</div>';
+
+        const rows = filtered
+          .map((s) => {
+            const ver = currentVersion(s);
+            const st = SOL_STATUS[s.status];
+            const using = engagements.filter((e) => e.solution === s.name).length;
+            return (
+              '<button type="button" class="row solRow" data-act="openSolution" data-name="' + esc(s.name) + '">' +
+              '<span class="c-main"><strong>' + esc(s.name) + '</strong><small>' + esc(s.direction) + '</small></span>' +
+              '<span><span class="badge ' + st.cls + '">' + st.label + '</span></span>' +
+              '<span>' + esc(ver.version) + '</span>' +
+              '<span>' + using + ' 个</span>' +
+              '<span>' + (s.source ? '<span class="badge b-green">' + esc(s.sourceLabel || '已登记') + '</span>' : '<span class="badge b-red">未登记</span>') + '</span>' +
+              '</button>'
+            );
+          })
+          .join('');
+
+        const body = filtered.length
+          ? head + rows + '</div>'
+          : '<div class="tableWrap"><div class="empty">没有符合条件的方案</div></div>';
+
+        return (
+          '<header class="hero">' +
+          '<h1>量潮咨询 · 方案管理</h1>' +
+          '<p>方案是标准资产：来源可追、版本不可改、已上架只加新版本，立项锁定当时版本。</p>' +
+          '<span class="identity">当前身份：' + CURRENT_USER + '（方案作者）· 原型 v0.2 · 数据在内存，刷新即重置</span>' +
+          '</header>' + filters + body
+        );
+      }
+
+      function solActionsHtml(sol) {
+        const acts = [];
+        if (sol.status === 'draft') {
+          acts.push('<button type="button" class="btn" data-act="editDraft">编辑草稿</button>');
+          acts.push('<button type="button" class="btn ghost" data-act="submitReview"' + (sol.source ? '' : ' disabled') + '>提交评审</button>');
+        } else if (sol.status === 'review') {
+          acts.push('<button type="button" class="btn" data-act="approve">评审通过并上架</button>');
+          acts.push('<button type="button" class="btn ghost" data-act="reject">打回草稿</button>');
+        } else if (sol.status === 'listed') {
+          acts.push('<button type="button" class="btn" data-act="publishVersion">发布新版本</button>');
+          acts.push('<button type="button" class="btn ghost" data-act="offline">下架</button>');
+          acts.push('<button type="button" class="btn ghost" data-act="deprecate">废弃</button>');
+        } else if (sol.status === 'offline') {
+          acts.push('<button type="button" class="btn" data-act="relist">重新上架</button>');
+          acts.push('<button type="button" class="btn ghost" data-act="deprecate">废弃</button>');
+        }
+        const guard = sol.status === 'draft' && !sol.source
+          ? '<p class="guard">来源档案未登记：无来源的方案不能提交评审，先在“编辑草稿”补来源。</p>'
+          : '';
+        const terminal = sol.status === 'deprecated' ? '<p class="hint">已废弃是终态，不能再上架或改内容。</p>' : '';
+        return (
+          '<section class="sect"><h2>管理动作</h2>' +
+          (acts.length ? '<div class="actions">' + acts.join('') + '</div>' : '') +
+          guard + terminal +
+          '<p class="hint">来源必须可追；已上架不可直接改内容，修改一律发布新版本并写变更说明；立项锁定当时版本，方案改版不影响在跑项目。</p>' +
+          '</section>'
+        );
+      }
+
+      function solutionDetailView(sol) {
+        const ver = currentVersion(sol);
+        const st = SOL_STATUS[sol.status];
+        const using = engagements.filter((e) => e.solution === sol.name);
+        const fbs = [];
+        using.forEach((e) => e.feedback.forEach((f) => fbs.push({ e, f })));
+
+        const stepsHtml = ver.steps.length
+          ? '<ol class="verSteps">' + ver.steps.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol>'
+          : '<p class="hint">当前版本还没有步骤，可编辑草稿或发布新版本补充。</p>';
+
+        const versionsHtml = sol.versions.slice().reverse().map((v) => {
+          const isCur = v.version === ver.version;
+          return (
+            '<li><div class="verHead">' +
+            '<span class="badge ' + (isCur ? 'b-blue' : 'b-grey') + '">' + esc(v.version) + (isCur ? ' · 当前' : '') + '</span>' +
+            '<span>' + esc(v.by) + '</span>' +
+            '<span>' + (v.reviewer ? '评审 ' + esc(v.reviewer) : '未评审') + '</span>' +
+            '<time>' + (v.publishedAt ? '上架 ' + fmtTs(v.publishedAt) : '未上架') + '</time>' +
+            '</div>' +
+            '<p class="verNote">' + esc(v.note) + '</p>' +
+            '<details><summary>步骤 ' + v.steps.length + ' 条</summary><ol>' + v.steps.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol></details>' +
+            '</li>'
+          );
+        }).join('');
+
+        const usingHtml = using.length
+          ? '<ul class="engList">' +
+            using.map((e) => {
+              const due = fmtDue(e.dueAt);
+              const drift = e.solutionVersion !== ver.version;
+              return (
+                '<li><button type="button" data-act="openEngagement" data-id="' + e.id + '">' +
+                '<strong>' + esc(e.client) + ' · ' + e.id + '</strong>' +
+                '<span class="badge ' + (drift ? 'b-amber' : 'b-blue') + '">锁定 ' + esc(e.solutionVersion) + (drift ? '（非当前）' : '') + '</span>' +
+                '<span>' + esc(STAGES[e.stageIndex].name) + '</span>' +
+                '<span class="' + (due.late ? 'late' : '') + '">' + due.text + '</span>' +
+                '</button></li>'
+              );
+            }).join('') +
+            '</ul>'
+          : '<p class="hint">还没有实施项目引用这个方案。</p>';
+
+        const fbHtml = fbs.length
+          ? '<ul class="hist">' +
+            fbs.slice().reverse().map(({ e, f }) =>
+              '<li><time>' + fmtTs(f.at) + '</time><span>' + e.id + ' · ' + esc(f.by) + ' · ' +
+              (f.complete ? '完整' : '信息不全') + '：' + esc(f.issues) + '</span></li>'
+            ).join('') +
+            '</ul>'
+          : '<p class="hint">还没有实施反馈。</p>';
+
+        const logsHtml = sol.logs && sol.logs.length
+          ? '<ul class="hist">' +
+            sol.logs.slice().reverse().map((l) => '<li><time>' + fmtTs(l.at) + '</time><span>' + esc(l.by) + '：' + esc(l.text) + '</span></li>').join('') +
+            '</ul>'
+          : '<p class="hint">还没有管理记录。</p>';
+
+        return (
+          '<button type="button" class="back" data-act="backSolutions">← 返回方案管理</button>' +
+          '<header class="dhead"><h1>' + esc(sol.name) + '</h1>' +
+          '<div class="meta">' +
+          '<span class="badge ' + st.cls + '">' + st.label + '</span>' +
+          '<span class="chip">' + esc(sol.direction) + '</span>' +
+          '<span class="chip">当前 ' + esc(ver.version) + '</span>' +
+          '<span class="chip">在用 ' + using.length + ' 个 · 反馈 ' + fbs.length + ' 条</span>' +
+          (sol.source
+            ? '<a class="chip" href="' + esc(sol.source) + '" target="_blank" rel="noopener">来源：' + esc(sol.sourceLabel || '档案') + ' ↗</a>'
+            : '<span class="badge b-red">来源未登记</span>') +
+          '</div></header>' +
+          solActionsHtml(sol) +
+          '<section class="sect"><h2>方案内容</h2>' +
+          '<p class="hint">' + (sol.summary ? esc(sol.summary) : '还没有一句话说明。') + '</p>' +
+          stepsHtml +
+          '</section>' +
+          '<section class="sect"><h2>版本历史</h2>' +
+          '<p class="hint">版本不可改，只能新增：每次发布写变更说明，记评审人与上架时间，历史版本可查。</p>' +
+          '<ul class="verList">' + versionsHtml + '</ul>' +
+          '</section>' +
+          '<section class="sect"><h2>在用项目</h2>' + usingHtml + '</section>' +
+          '<section class="sect"><h2>实施反馈</h2>' +
+          '<p class="hint">反馈是方案迭代的输入，不直接改内容，由方案作者判断后发布新版本。</p>' +
+          fbHtml +
+          '</section>' +
+          '<section class="sect"><h2>管理记录</h2>' + logsHtml + '</section>'
+        );
+      }
+
       // ---------- 渲染 ----------
 
       function render(keepScroll) {
         const y = window.scrollY;
         const app = document.getElementById('app');
-        app.innerHTML = state.view === 'list' ? listView() : detailView(cur());
+        let content;
+        if (state.view === 'list') content = listView();
+        else if (state.view === 'detail') content = detailView(cur());
+        else if (state.view === 'solutions') content = solutionListView();
+        else content = solutionDetailView(curSol());
+        app.innerHTML = navHtml() + content;
         if (keepScroll) window.scrollTo(0, y);
         else window.scrollTo(0, 0);
       }
@@ -1471,11 +1987,16 @@
               const req = f.required ? ' required' : '';
               let control;
               if (f.type === 'textarea') {
-                control = '<textarea name="' + f.name + '" rows="3"' + req + ' placeholder="' + esc(f.placeholder || '') + '"></textarea>';
+                control = '<textarea name="' + f.name + '" rows="4"' + req + ' placeholder="' + esc(f.placeholder || '') + '">' + esc(f.value || '') + '</textarea>';
               } else if (f.type === 'select') {
-                control = '<select name="' + f.name + '">' + f.options.map((o) => '<option value="' + esc(o) + '">' + esc(o) + '</option>').join('') + '</select>';
+                control =
+                  '<select name="' + f.name + '">' +
+                  f.options
+                    .map((o) => '<option value="' + esc(o) + '"' + (f.value === o ? ' selected' : '') + '>' + esc(o) + '</option>')
+                    .join('') +
+                  '</select>';
               } else {
-                control = '<input type="text" name="' + f.name + '"' + req + ' placeholder="' + esc(f.placeholder || '') + '">';
+                control = '<input type="text" name="' + f.name + '"' + req + ' placeholder="' + esc(f.placeholder || '') + '" value="' + esc(f.value || '') + '">';
               }
               return '<label class="fld"><span>' + esc(f.label) + '</span>' + control + '</label>';
             })
@@ -1527,13 +2048,14 @@
       }
 
       function buildDiff(e) {
-        const sol = SOLUTIONS[e.solution];
-        const def = sol.defaultSteps;
+        const sol = findSolution(e.solution);
+        const ver = versionOf(sol, e.solutionVersion);
+        const def = ver.steps;
         const curTexts = e.steps.map((s) => s.text);
         const added = curTexts.filter((t) => !def.includes(t));
         const removed = def.filter((t) => !curTexts.includes(t));
         const lines = [
-          '步骤差异 · ' + e.id + ' · ' + e.solution + '（方案 ' + sol.version + '）',
+          '步骤差异 · ' + e.id + ' · ' + e.solution + '（方案 ' + ver.version + '）',
           '客户：' + e.client + '　导出：' + fmtTs(Date.now()),
           '',
           '默认清单 ' + def.length + ' 步，当前清单 ' + e.steps.length + ' 步',
@@ -1684,6 +2206,162 @@
         render(true);
       }
 
+      // ---------- 方案动作 ----------
+
+      function solLog(sol, text, at) {
+        if (!sol.logs) sol.logs = [];
+        sol.logs.push({ at: at || Date.now(), by: CURRENT_USER, text });
+      }
+
+      function doNewSolution() {
+        openModal({
+          title: '登记新方案',
+          fields: [
+            { name: 'name', label: '方案名称（动词 + 对象 + 结果）', type: 'text', required: true },
+            { name: 'direction', label: '方向', type: 'select', options: DIRECTIONS },
+            { name: 'source', label: '来源档案位置（必填，不允许凭空新建）', type: 'text', required: true },
+            { name: 'summary', label: '一句话解决的问题', type: 'text' },
+            { name: 'steps', label: '步骤清单（每行一条，可后补）', type: 'textarea' },
+          ],
+          submitText: '登记为草稿',
+          onSubmit: (v) => {
+            const name = v.name.trim();
+            if (solutions.some((s) => s.name === name)) {
+              alert('同名方案已存在');
+              return;
+            }
+            const steps = (v.steps || '').split('\n').map((x) => x.trim()).filter(Boolean);
+            const now = Date.now();
+            solutions.unshift({
+              name,
+              direction: v.direction,
+              summary: v.summary.trim(),
+              source: v.source.trim(),
+              sourceLabel: '档案',
+              status: 'draft',
+              versions: [{ version: 'v0.1', note: '初始登记', at: now, by: CURRENT_USER, reviewer: null, steps }],
+              logs: [{ at: now, by: CURRENT_USER, text: '登记新方案（草稿 v0.1）' }],
+            });
+            state.view = 'solution';
+            state.currentSol = name;
+            toast('已登记为草稿，补全内容后可提交评审');
+            render(false);
+          },
+        });
+      }
+
+      function handleSolAct(act, sol) {
+        const ver = currentVersion(sol);
+        if (act === 'editDraft') {
+          openModal({
+            title: '编辑草稿',
+            fields: [
+              { name: 'source', label: '来源档案位置（必填）', type: 'text', required: true, value: sol.source || '' },
+              { name: 'summary', label: '一句话解决的问题', type: 'text', value: sol.summary || '' },
+              { name: 'steps', label: '步骤清单（每行一条）', type: 'textarea', value: ver.steps.join('\n') },
+            ],
+            submitText: '保存草稿',
+            onSubmit: (v) => {
+              sol.source = v.source.trim();
+              sol.summary = v.summary.trim();
+              ver.steps = v.steps.split('\n').map((x) => x.trim()).filter(Boolean);
+              solLog(sol, '编辑草稿（' + ver.version + '）');
+              toast('草稿已保存');
+              render(true);
+            },
+          });
+          return;
+        }
+        if (act === 'submitReview') {
+          if (!sol.source.trim()) {
+            alert('无来源的方案不能提交评审：先在“编辑草稿”里登记来源档案位置');
+            return;
+          }
+          sol.status = 'review';
+          solLog(sol, '提交评审（' + ver.version + '）');
+          toast('已提交评审');
+          render(true);
+          return;
+        }
+        if (act === 'approve') {
+          openModal({
+            title: '评审通过并上架',
+            fields: [{ name: 'reviewer', label: '评审人（必填）', type: 'select', options: FDES }],
+            submitText: '通过并上架',
+            onSubmit: (v) => {
+              ver.reviewer = v.reviewer;
+              ver.publishedAt = Date.now();
+              sol.status = 'listed';
+              solLog(sol, '评审通过，上架 ' + ver.version + '（评审人 ' + v.reviewer + '）');
+              toast('已上架 ' + ver.version);
+              render(true);
+            },
+          });
+          return;
+        }
+        if (act === 'reject') {
+          openModal({
+            title: '打回草稿',
+            fields: [{ name: 'reason', label: '打回原因（必填）', type: 'textarea', required: true }],
+            submitText: '打回',
+            onSubmit: (v) => {
+              sol.status = 'draft';
+              solLog(sol, '评审打回：' + v.reason.trim());
+              toast('已打回草稿');
+              render(true);
+            },
+          });
+          return;
+        }
+        if (act === 'publishVersion') {
+          openModal({
+            title: '发布新版本',
+            fields: [
+              { name: 'note', label: '变更说明（必填，依据哪条反馈、改了什么）', type: 'textarea', required: true },
+              { name: 'steps', label: '步骤清单（每行一条）', type: 'textarea', required: true, value: ver.steps.join('\n') },
+            ],
+            submitText: '发布',
+            onSubmit: (v) => {
+              const nv = nextVersion(ver.version);
+              const steps = v.steps.split('\n').map((x) => x.trim()).filter(Boolean);
+              const now = Date.now();
+              sol.versions.push({ version: nv, note: v.note.trim(), at: now, publishedAt: now, by: CURRENT_USER, reviewer: '周顾问', steps });
+              solLog(sol, '发布新版本 ' + nv + '：' + v.note.trim());
+              toast('已发布 ' + nv + '，在跑项目仍锁定原版本');
+              render(true);
+            },
+          });
+          return;
+        }
+        if (act === 'offline') {
+          sol.status = 'offline';
+          solLog(sol, '下架 ' + ver.version);
+          toast('已下架，历史项目不受影响');
+          render(true);
+          return;
+        }
+        if (act === 'relist') {
+          sol.status = 'listed';
+          solLog(sol, '重新上架 ' + ver.version);
+          toast('已重新上架');
+          render(true);
+          return;
+        }
+        if (act === 'deprecate') {
+          openModal({
+            title: '废弃方案',
+            fields: [{ name: 'note', label: '说明（被什么取代，必填）', type: 'textarea', required: true }],
+            submitText: '废弃',
+            onSubmit: (v) => {
+              sol.status = 'deprecated';
+              solLog(sol, '废弃：' + v.note.trim());
+              toast('方案已废弃（终态）');
+              render(true);
+            },
+          });
+        }
+      }
+
       // ---------- 事件 ----------
 
       const app = document.getElementById('app');
@@ -1708,6 +2386,49 @@
         if (act === 'resetFilters') {
           state.filters = { client: '', owner: '', stage: '' };
           render(true);
+          return;
+        }
+        if (act === 'nav') {
+          state.view = el.dataset.pane === 'solutions' ? 'solutions' : 'list';
+          state.currentId = null;
+          state.currentSol = null;
+          render(false);
+          return;
+        }
+        if (act === 'openSolution') {
+          state.view = 'solution';
+          state.currentSol = el.dataset.name;
+          render(false);
+          return;
+        }
+        if (act === 'backSolutions') {
+          state.view = 'solutions';
+          state.currentSol = null;
+          render(false);
+          return;
+        }
+        if (act === 'newSolution') {
+          doNewSolution();
+          return;
+        }
+        if (act === 'openEngagement') {
+          state.view = 'detail';
+          state.currentId = el.dataset.id;
+          render(false);
+          return;
+        }
+        if (act === 'viewSolution') {
+          const e0 = cur();
+          if (e0) {
+            state.view = 'solution';
+            state.currentSol = e0.solution;
+            render(false);
+          }
+          return;
+        }
+        const sol = curSol();
+        if (sol && ['editDraft', 'submitReview', 'approve', 'reject', 'publishVersion', 'offline', 'relist', 'deprecate'].includes(act)) {
+          handleSolAct(act, sol);
           return;
         }
         const e = cur();
@@ -1737,6 +2458,11 @@
         const t = ev.target;
         if (t.dataset.filter) {
           state.filters[t.dataset.filter] = t.value;
+          render(true);
+          return;
+        }
+        if (t.hasAttribute('data-sol-filter')) {
+          state.solFilter = t.value;
           render(true);
           return;
         }
